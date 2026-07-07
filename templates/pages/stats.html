@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Statistika — Rangxona MES{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<div class="p-4 md:p-6 space-y-6">
+
+  <!-- Sarlavha -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">Statistika</h1>
+      <p class="text-sm text-gray-500">{{ month_name }} — joriy oy</p>
+    </div>
+    <a href="/hisobot/" class="text-sm text-blue-600 hover:underline font-medium">Oylik hisobot →</a>
+  </div>
+
+  <!-- Jami kartalar -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <p class="text-xs text-gray-500 font-medium">Jami partiya</p>
+      <p class="text-2xl font-bold text-gray-800 mt-1">{{ total.total|default:0 }}</p>
+      <p class="text-xs text-gray-400 mt-1">{{ total.weight|floatformat:1|default:"0" }} kg</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <p class="text-xs text-gray-500 font-medium">Tugatilgan</p>
+      <p class="text-2xl font-bold text-green-600 mt-1">{{ total.completed|default:0 }}</p>
+      <p class="text-xs text-gray-400 mt-1">skladga topshirildi</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <p class="text-xs text-gray-500 font-medium">Faol</p>
+      <p class="text-2xl font-bold text-blue-600 mt-1">{{ total.active|default:0 }}</p>
+      <p class="text-xs text-gray-400 mt-1">ishlab turgan</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <p class="text-xs text-gray-500 font-medium">Brak</p>
+      <p class="text-2xl font-bold text-red-500 mt-1">{{ total.rejected|default:0 }}</p>
+      <p class="text-xs text-gray-400 mt-1">rad etilgan</p>
+    </div>
+  </div>
+
+  <!-- Zakaz turi kartalar -->
+  <div class="grid grid-cols-3 gap-3">
+    {% for label, d in turi_data %}
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ label }}</p>
+      <p class="text-xl font-bold text-gray-800 mt-1">{{ d.count|default:0 }} ta</p>
+      <p class="text-sm text-gray-500">{{ d.weight|floatformat:1|default:"0" }} kg</p>
+      <div class="mt-2 flex gap-3 text-xs">
+        <span class="text-green-600">✓ {{ d.completed|default:0 }}</span>
+        <span class="text-red-500">✗ {{ d.rejected|default:0 }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Grafiklar -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+    <!-- Zakaz turi doira grafigi -->
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <h2 class="text-sm font-semibold text-gray-700 mb-4">Zakaz turi bo'yicha (soni)</h2>
+      <div class="flex justify-center">
+        <canvas id="turiChart" width="220" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Kunlik yakunlangan -->
+    <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+      <h2 class="text-sm font-semibold text-gray-700 mb-4">So'nggi 30 kun — yakunlangan partiyalar</h2>
+      <canvas id="dailyChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Bo'lim o'tkazuvchanligi -->
+  <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-gray-700 mb-4">Bo'lim o'tkazuvchanligi (joriy oy)</h2>
+    {% if stage_tp %}
+    <div class="space-y-2">
+      {% for row in stage_tp %}
+      {% if row.from_stage__name %}
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-gray-600 w-32 shrink-0">{{ row.from_stage__name }}</span>
+        <div class="flex-1 bg-gray-100 rounded-full h-5 overflow-hidden">
+          <div class="bg-blue-500 h-5 rounded-full flex items-center justify-end pr-2"
+               style="width: {% widthratio row.count stage_tp.0.count 100 %}%; min-width: 2rem">
+            <span class="text-xs text-white font-semibold">{{ row.count }}</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-gray-400">Bu oyda ma'lumot yo'q.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+const turiData = {{ chart_turi|safe }};
+const dailyLabels = {{ chart_labels|safe }};
+const dailyValues = {{ chart_values|safe }};
+
+// Doira grafigi
+new Chart(document.getElementById('turiChart'), {
+  type: 'doughnut',
+  data: {
+    labels: turiData.labels,
+    datasets: [{
+      data: turiData.counts,
+      backgroundColor: ['#3b82f6', '#f59e0b', '#10b981'],
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 12 } } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.raw} ta (${turiData.weights[ctx.dataIndex].toFixed(1)} kg)`
+        }
+      }
+    },
+    cutout: '60%',
+  }
+});
+
+// Chiziqli grafik
+new Chart(document.getElementById('dailyChart'), {
+  type: 'bar',
+  data: {
+    labels: dailyLabels,
+    datasets: [{
+      label: 'Yakunlangan',
+      data: dailyValues,
+      backgroundColor: 'rgba(59,130,246,0.7)',
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1 } },
+      x: { ticks: { maxRotation: 45, font: { size: 10 } } }
+    },
+  }
+});
+</script>
+{% endblock %}

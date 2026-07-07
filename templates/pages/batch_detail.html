@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}{{ batch.code }} — Rangxona{% endblock %}
+{% block header_title %}{{ batch.code }}{% endblock %}
+{% block back_button %}
+<a href="/batches/" class="p-1.5 -ml-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors mr-1">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+  </svg>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl">
+  <div class="grid grid-cols-5 gap-6 items-start">
+
+    <!-- CHAP ustun: Partiya ma'lumotlari (3/5) -->
+    <div class="col-span-3 space-y-4">
+
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+
+        <!-- Rasm -->
+        {% if batch.rasm %}
+        <div class="border-b border-gray-100">
+          <img src="{{ batch.rasm.url }}" alt="{{ batch.code }}"
+               class="w-full max-h-64 object-contain bg-gray-50">
+        </div>
+        {% endif %}
+
+        <!-- Sarlavha -->
+        <div class="px-6 py-5 border-b border-gray-100">
+          <div class="grid grid-cols-2 gap-6">
+            <div>
+              <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Partiya kodi</div>
+              <div class="text-2xl font-black text-red-600">{{ batch.code }}</div>
+            </div>
+            <div>
+              <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Zakaz (Mijoz)</div>
+              <div class="text-xl font-bold text-gray-900">{{ batch.customer }}</div>
+            </div>
+            <div>
+              <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Artikul</div>
+              <div class="text-lg font-bold text-blue-600">{{ batch.artikul|default:"—" }}</div>
+            </div>
+            <div>
+              <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Rang kodi</div>
+              <div class="text-lg font-bold text-gray-800">
+                {{ batch.color_code|default:"—" }}
+                {% if batch.rang_tuni %}<span class="text-sm text-gray-500 font-normal ml-2">{{ batch.rang_tuni }}</span>{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Raqamli ko'rsatkichlar -->
+        <div class="grid grid-cols-4 divide-x divide-gray-100 border-b border-gray-100">
+          <div class="px-5 py-4 text-center">
+            <div class="text-xs text-gray-400 mb-1">Og'irlik</div>
+            <div class="text-xl font-black text-gray-900">{{ batch.weight_kg }} <span class="text-xs font-normal text-gray-400">kg</span></div>
+          </div>
+          <div class="px-5 py-4 text-center">
+            <div class="text-xs text-gray-400 mb-1">Rolik soni</div>
+            <div class="text-xl font-black text-gray-900">{{ batch.rolik_soni }}</div>
+          </div>
+          <div class="px-5 py-4 text-center">
+            <div class="text-xs text-gray-400 mb-1">Eni</div>
+            <div class="text-xl font-black text-gray-900">{% if batch.en_sm %}{{ batch.en_sm }}<span class="text-xs font-normal text-gray-400"> sm</span>{% else %}—{% endif %}</div>
+          </div>
+          <div class="px-5 py-4 text-center">
+            <div class="text-xs text-gray-400 mb-1">Gramaj</div>
+            <div class="text-xl font-black text-gray-900">{% if batch.gramaj %}{{ batch.gramaj }}<span class="text-xs font-normal text-gray-400"> g/m²</span>{% else %}—{% endif %}</div>
+          </div>
+        </div>
+
+        <!-- Qo'shimcha ma'lumotlar -->
+        <div class="px-6 py-4 grid grid-cols-2 gap-x-8 gap-y-3 text-sm border-b border-gray-100">
+          {% if batch.fabric_type %}
+          <div><span class="text-gray-400">Mato turi:</span> <span class="font-medium text-gray-800 ml-1">{{ batch.fabric_type }}</span></div>
+          {% endif %}
+          {% if batch.pus_fein %}
+          <div><span class="text-gray-400">Pus/Fein:</span> <span class="font-medium text-gray-800 ml-1">{{ batch.pus_fein }}</span></div>
+          {% endif %}
+          {% if batch.lot %}
+          <div><span class="text-gray-400">Lot:</span> <span class="font-medium text-gray-800 ml-1">{{ batch.lot }}</span></div>
+          {% endif %}
+          {% if batch.ip_turu %}
+          <div class="col-span-2"><span class="text-gray-400">Ip turi:</span> <span class="font-medium text-gray-800 ml-1">{{ batch.ip_turu }}</span></div>
+          {% endif %}
+          {% if batch.ip_takribi %}
+          <div><span class="text-gray-400">Ip takribi:</span> <span class="font-medium text-gray-800 ml-1">{{ batch.ip_takribi }}</span></div>
+          {% endif %}
+          {% if batch.ip_uzunluk %}
+          <div><span class="text-gray-400">Ip uzunluk:</span> <span class="font-medium text-gray-800 ml-1">{{ batch.ip_uzunluk }}</span></div>
+          {% endif %}
+        </div>
+
+        {% if batch.jarayon %}
+        <div class="px-6 py-4 border-b border-gray-100">
+          <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Jarayon</div>
+          <div class="text-sm font-medium text-blue-700 bg-blue-50 rounded-lg px-4 py-2.5">{{ batch.jarayon }}</div>
+        </div>
+        {% endif %}
+
+        {% if batch.diqqat %}
+        <div class="px-6 py-4 border-b border-gray-100">
+          <div class="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-2">⚠ Diqqat</div>
+          <div class="text-sm text-amber-800 bg-amber-50 rounded-lg px-4 py-2.5 whitespace-pre-wrap">{{ batch.diqqat }}</div>
+        </div>
+        {% endif %}
+
+        <div class="px-6 py-3 flex items-center justify-between text-xs text-gray-400">
+          <span>Yaratildi: {{ batch.created_at|date:"d.m.Y H:i" }}</span>
+          <span>{{ batch.created_by.username }}</span>
+        </div>
+      </div>
+
+      <!-- Tahrirlash tugmasi -->
+      {% if user.can_manage_web or user.stage.code == 'OCHMA' %}
+      <a href="/batches/{{ batch.id }}/edit/"
+         class="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 font-semibold px-5 py-3 rounded-xl text-sm hover:bg-amber-100 transition-colors w-fit">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+        Tahrirlash
+      </a>
+      {% endif %}
+
+    </div>
+
+    <!-- O'NG ustun: Status + harakatlar + tarix (2/5) -->
+    <div class="col-span-2 space-y-4">
+
+      <!-- Status + harakatlar (HTMX target) -->
+      {% include "htmx/batch_status.html" %}
+
+      <!-- Tarix — faqat admin -->
+      {% if user.can_manage_web %}
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-gray-100">
+          <h3 class="font-semibold text-gray-700 text-sm">O'tishlar tarixi</h3>
+        </div>
+        <div class="divide-y divide-gray-50 max-h-96 overflow-y-auto">
+          {% for t in transitions %}
+          <div class="px-5 py-3 flex items-start gap-3">
+            <div class="mt-0.5 flex-shrink-0">
+              {% if t.action == 'send' %}
+                <span class="w-7 h-7 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-xs font-bold">→</span>
+              {% elif t.action == 'accept' %}
+                <span class="w-7 h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+              {% elif t.action == 'complete' %}
+                <span class="w-7 h-7 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs font-bold">✓✓</span>
+              {% elif t.action == 'return' %}
+                <span class="w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-xs font-bold">↩</span>
+              {% elif t.action == 'reject' %}
+                <span class="w-7 h-7 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">✗</span>
+              {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-sm text-gray-900">{{ t.get_action_display }}</span>
+                <span class="text-xs text-gray-400 flex-shrink-0">{{ t.timestamp|date:"d.m H:i" }}</span>
+              </div>
+              <div class="text-xs text-gray-500 mt-0.5">
+                {% if t.from_stage and t.to_stage and t.from_stage != t.to_stage %}
+                  {{ t.from_stage.name }} → {{ t.to_stage.name }}
+                {% elif t.to_stage %}→ {{ t.to_stage.name }}
+                {% elif t.from_stage %}{{ t.from_stage.name }}{% endif %}
+                <span class="text-gray-400 ml-1">· {{ t.actor.username }}</span>
+              </div>
+              {% if t.notes %}<div class="text-xs text-gray-400 mt-0.5 italic">"{{ t.notes }}"</div>{% endif %}
+              {% if t.measurements %}
+              <div class="text-xs text-gray-500 mt-1 bg-gray-50 rounded px-2 py-1">
+                {% for k, v in t.measurements.items %}<span>{{ k }}: <b>{{ v }}</b></span>{% if not forloop.last %} · {% endif %}{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% empty %}
+          <div class="px-5 py-8 text-center text-sm text-gray-400">Tarix bo'sh</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

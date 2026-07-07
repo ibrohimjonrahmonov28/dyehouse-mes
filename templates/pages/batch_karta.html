@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ batch.code }} — Karta</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #e5e7eb;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ─── Umumiy ─── */
+    .lbl {
+      font-size: 6pt;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .red  { color: #c2410c; }
+    .bold { font-weight: 800; }
+
+    /* ══════════════════════════════════════
+       PAGE WRAP — A4 konteyner
+    ══════════════════════════════════════ */
+    .page-wrap {
+      width: 198mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+
+    /* ══════════════════════════════════════
+       KATTA KARTA
+    ══════════════════════════════════════ */
+    .karta-main {
+      width: 100%;
+      border: 2px solid #1f2937;
+      background: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Qator 1: Artikul | Rasm | QR+Sana | Kod --- */
+    .r1 {
+      display: grid;
+      grid-template-columns: 52mm 1fr 26mm 36mm;
+      border-bottom: 1.5px solid #1f2937;
+      min-height: 22mm;
+      flex-shrink: 0;
+    }
+    .r1 > * + * { border-left: 1.5px solid #1f2937; }
+
+    .r1-artikul {
+      padding: 0;
+      display: flex; flex-direction: column;
+    }
+    .r1-customer-name {
+      flex: 1;
+      padding: 4px 7px;
+      display: flex; align-items: center;
+      font-size: 17pt; font-weight: 900; color: #111;
+    }
+    .r1-art-strip {
+      border-top: 1px solid #9ca3af;
+      padding: 2px 7px;
+      font-size: 7.5pt; font-weight: 800; color: #374151;
+      background: #f9fafb;
+    }
+    .r1-rasm {
+      display: flex; align-items: center; justify-content: center; padding: 3px;
+    }
+    .r1-rasm img { max-height: 16mm; max-width: 100%; object-fit: contain; }
+    .r1-rasm .empty {
+      width: 22mm; height: 14mm; border: 1px dashed #d1d5db; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6pt; color: #d1d5db;
+    }
+    .r1-qr {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 3px 2px; gap: 2px;
+    }
+    .r1-qr img { width: 18mm; height: 18mm; display: block; }
+    .r1-date {
+      font-size: 6pt; font-weight: 700; color: #374151;
+      text-align: center; line-height: 1.2;
+    }
+    .r1-code {
+      padding: 3px 6px;
+      display: flex; flex-direction: column;
+      align-items: flex-end; justify-content: center; gap: 3px;
+    }
+    .r1-bcode { font-size: 18pt; font-weight: 900; color: #c2410c; line-height: 1; text-align: right; }
+
+    /* --- Qator 2 --- */
+    .r2 {
+      display: grid;
+      grid-template-columns: 17mm 17mm 10mm 1fr 34mm;
+      border-bottom: 1.5px solid #1f2937;
+      flex-shrink: 0;
+    }
+    .r2 > * + * { border-left: 1.5px solid #1f2937; }
+
+    .r2-cell { padding: 2px 5px; }
+    .r2-val { font-size: 13pt; font-weight: 900; text-align: center; color: #111; }
+
+    .tun-cell {
+      display: flex; align-items: center; justify-content: center;
+      writing-mode: vertical-lr; transform: rotate(180deg);
+      font-size: 7.5pt; font-weight: 800; color: #374151; padding: 3px 2px;
+    }
+    .rang-cell { display: flex; flex-direction: column; }
+    .rang-cell > div {
+      flex: 1; padding: 2px 6px; font-size: 9pt; font-weight: 700;
+      display: flex; align-items: center;
+    }
+    .rang-cell > div + div { border-top: 1px solid #9ca3af; }
+
+    .bolim-cell {
+      display: flex; align-items: center; justify-content: center;
+      background: #eff6ff; padding: 3px;
+    }
+    .bolim-inner { text-align: center; }
+    .bolim-inner .lbl { font-size: 5.5pt; color: #1d4ed8; }
+    .bolim-inner .name { font-size: 11pt; font-weight: 900; color: #1d4ed8; }
+
+    /* --- Qator 3 --- */
+    .r3 {
+      display: grid;
+      grid-template-columns: 1fr 17mm 30mm;
+      border-bottom: 1.5px solid #1f2937;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .r3 > * + * { border-left: 1.5px solid #1f2937; }
+
+    .mato-cell { padding: 4px 8px; font-size: 17pt; font-weight: 900; color: #c2410c; text-transform: uppercase; line-height: 1.1; }
+    .rolik-n-cell { text-align: center; padding: 3px; }
+    .rolik-n-cell .big { font-size: 15pt; font-weight: 900; color: #111; }
+    .weight-cell { text-align: center; padding: 3px 5px; }
+    .weight-cell .big { font-size: 15pt; font-weight: 900; color: #111; line-height: 1; }
+    .weight-cell .unit { font-size: 6.5pt; color: #6b7280; }
+
+    /* --- Qator 4 --- */
+    .r4 {
+      display: grid;
+      grid-template-columns: 1fr 26mm;
+      border-bottom: 1.5px solid #1f2937;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .r4 > * + * { border-left: 1.5px solid #1f2937; }
+    .jarayon-cell { padding: 3px 8px; font-size: 9.5pt; font-weight: 800; text-align: center; }
+    .rolik-lbl-cell { text-align: center; padding: 3px; font-size: 9pt; font-weight: 800; }
+
+    /* --- Qator 5: kengayuvchi --- */
+    .r5 {
+      display: grid;
+      grid-template-columns: 52mm 1fr;
+      flex: 1;
+      min-height: 50mm;
+    }
+    .r5 > * + * { border-left: 1.5px solid #1f2937; }
+
+    .diqqat-col { padding: 5px; display: flex; flex-direction: column; gap: 5px; }
+    .diqqat-box {
+      flex: 1; border: 1px solid #d1d5db; border-radius: 3px;
+      padding: 4px 6px; font-size: 8.5pt; font-weight: 700; font-style: italic;
+      color: #c2410c; line-height: 1.4; white-space: pre-wrap;
+    }
+    .mini-finish { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+    .mini-cell { border: 1px solid #d1d5db; padding: 2px 4px; }
+    .fline { border-bottom: 1px solid #1f2937; height: 12px; margin-top: 3px; }
+
+    .right-col { display: flex; flex-direction: column; }
+    .ip-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; flex: 1; }
+    .ip-tbl tr { border-bottom: 1px solid #e5e7eb; }
+    .ip-tbl td { padding: 2.5px 5px; }
+    .ip-tbl td:first-child { color: #6b7280; width: 36%; }
+    .ip-tbl td:last-child { font-weight: 700; color: #111; border-left: 1px solid #e5e7eb; }
+
+    .kf-wrap { border-top: 1.5px solid #1f2937; }
+    .kf-title {
+      background: #f3f4f6; text-align: center; padding: 2px 4px;
+      font-size: 7pt; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; border-bottom: 1px solid #d1d5db;
+    }
+    .kf-row { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+    .kf-row + .kf-row { border-top: 1px solid #e5e7eb; }
+    .kf-cell { padding: 2px 5px; border-right: 1px solid #d1d5db; }
+    .kf-cell:last-child { border-right: none; }
+    .kf-line { border-bottom: 1px solid #1f2937; height: 13px; margin-top: 2px; }
+
+    /* ══════════════════════════════════════
+       2 TA KICHIK KARTA
+    ══════════════════════════════════════ */
+    .small-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      width: 100%;
+    }
+    .sk {
+      border: 1.5px solid #1f2937;
+      background: white;
+      font-size: 7pt;
+      display: flex;
+      flex-direction: column;
+    }
+    .sk-row { display: flex; border-bottom: 1px solid #9ca3af; flex-shrink: 0; }
+    .sk-row > * + * { border-left: 1px solid #9ca3af; }
+    .sk-cell { padding: 2px 5px; flex: 1; }
+    .sk-cell.fixed { flex: 0 0 auto; }
+    .sk-row-grow {
+      display: flex;
+      flex: 1;
+      border-bottom: none;
+    }
+    .sk-row-grow > * + * { border-left: 1px solid #9ca3af; }
+    .sk-row-grow .sk-cell {
+      display: flex;
+      align-items: flex-end;
+      padding: 3px 5px;
+    }
+
+    /* ══════════════════════════════════════
+       BADGE (Namuna / Dop)
+    ══════════════════════════════════════ */
+    .zakaz-badge {
+      display: inline-block;
+      background: #f97316;
+      color: white;
+      font-size: 7pt;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-top: 2px;
+    }
+
+    /* ══════════════════════════════════════
+       PRINT + SCREEN TUGMALAR
+    ══════════════════════════════════════ */
+    .actions {
+      display: flex; gap: 8px; width: 198mm;
+    }
+    .btn {
+      flex: 1; padding: 9px; border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-print { background: #2563eb; color: white; }
+    .btn-back  { background: #f3f4f6; color: #374151; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 5mm; }
+
+      html, body { margin: 0; padding: 0; background: white; }
+      .actions { display: none !important; }
+
+      /*
+        zoom: 0.82 makes all content (including inline pt sizes) 18% smaller.
+        Pre-zoom layout box = 200mm × 287mm.
+        Post-zoom visual size = 164mm × 235mm — comfortably fits in A4 (200×287mm).
+        Nothing overflows → no second page. All content visible (not clipped).
+      */
+      .page-wrap {
+        zoom: 0.82;
+        width: 200mm;
+        height: 287mm;
+        display: flex;
+        flex-direction: column;
+        gap: 2mm;
+        overflow: visible;
+      }
+      .karta-main {
+        flex: 55;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .small-row {
+        flex: 45;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .sk { height: 100%; overflow: hidden; }
+      .r5 { flex: 1; min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+{% with b=batch %}
+
+<div class="page-wrap">
+
+<!-- ══════════════════════════════════════ KATTA KARTA ══ -->
+<div class="karta-main">
+
+  <!-- Qator 1 -->
+  <div class="r1">
+    <div class="r1-artikul">
+      <div class="r1-customer-name">{{ b.customer }}</div>
+      <div class="r1-art-strip"><span class="lbl">Artikul</span> {{ b.artikul }}</div>
+    </div>
+    <div class="r1-rasm">
+      {% if b.rasm %}<img src="{{ b.rasm.url }}" alt="">
+      {% else %}<div class="empty">rasm</div>{% endif %}
+    </div>
+    <div class="r1-qr">
+      <img src="/batches/{{ b.pk }}/qr.png" alt="QR">
+      <div class="r1-date">{{ b.created_at|date:"d.m.Y" }}</div>
+    </div>
+    <div class="r1-code">
+      <span class="r1-bcode">{{ b.code }}</span>
+      {% if b.zakaz_turi != 'ha' %}<span class="zakaz-badge">{{ b.get_zakaz_turi_display }}</span>{% endif %}
+    </div>
+  </div>
+
+  <!-- Qator 2 -->
+  <div class="r2">
+    <div class="r2-cell">
+      <div class="lbl" style="text-align:center;">EN</div>
+      <div class="r2-val">{{ b.en_sm|default:"" }}</div>
+    </div>
+    <div class="r2-cell">
+      <div class="lbl" style="text-align:center;">GR</div>
+      <div class="r2-val">{{ b.gramaj|default:"" }}</div>
+    </div>
+    <div class="tun-cell">{{ b.rang_tuni|default:"" }}</div>
+    <div class="rang-cell">
+      <div class="lbl" style="text-align:center;background:#f0f4ff;padding:1px 0;border-bottom:1px solid #9ca3af;">RANG</div>
+      <div style="flex:1;display:flex;align-items:center;padding:1px 6px;font-size:9pt;font-weight:700;">{{ b.color_code|default:"" }}</div>
+      <div style="flex:1;display:flex;align-items:center;padding:1px 6px;font-size:9pt;font-weight:700;border-top:1px solid #9ca3af;">{{ b.color_code|default:"" }}</div>
+    </div>
+    <div class="bolim-cell">
+      {% if b.current_stage %}
+      <div class="bolim-inner">
+        <div class="lbl" style="color:#1d4ed8;">Bo'lim</div>
+        <div class="name">{{ b.current_stage.code }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Qator 3 -->
+  <div class="r3">
+    <div class="mato-cell">{{ b.fabric_type|default:"" }}</div>
+    <div class="rolik-n-cell">
+      <div class="lbl">Soni</div>
+      <div class="big">{{ b.rolik_soni }}</div>
+    </div>
+    <div class="weight-cell">
+      <div class="big">{{ b.weight_kg }}</div>
+      <div class="unit">KG</div>
+    </div>
+  </div>
+
+  <!-- Qator 4 -->
+  <div class="r4">
+    <div class="jarayon-cell">{{ b.jarayon|default:"" }}</div>
+    <div class="rolik-lbl-cell">ROLIK</div>
+  </div>
+
+  <!-- Qator 5 — kengayuvchi -->
+  <div class="r5">
+    <div class="diqqat-col">
+      <div class="diqqat-box">{{ b.diqqat|default:"" }}</div>
+      <div class="mini-finish">
+        <div class="mini-cell"><div class="lbl">tayyor dona</div><div class="fline"></div></div>
+        <div class="mini-cell"><div class="lbl">tayyor kg</div><div class="fline"></div></div>
+      </div>
+    </div>
+    <div class="right-col">
+      <table class="ip-tbl">
+        <tr><td>PUS / FEIN</td><td>{{ b.pus_fein }}</td></tr>
+        <tr><td>LOT</td><td>{{ b.lot }}</td></tr>
+        <tr><td>IP TURU</td><td>{{ b.ip_turu }}</td></tr>
+        <tr><td>IP TAKRIBI</td><td>{{ b.ip_takribi }}</td></tr>
+        <tr><td>IP UZUNLUK</td><td>{{ b.ip_uzunluk }}</td></tr>
+        <tr><td>ZAKAZ TURI</td><td>{{ b.get_zakaz_turi_display }}</td></tr>
+      </table>
+      <div class="kf-wrap">
+        <div class="kf-title">Kommentariya Finish</div>
+        <div class="kf-row">
+          <div class="kf-cell"><div class="lbl">MATO</div><div class="kf-line"></div></div>
+          <div class="kf-cell"><div class="lbl">ENI</div><div class="kf-line"></div></div>
+          <div class="kf-cell"><div class="lbl">GRAMAJ</div><div class="kf-line"></div></div>
+        </div>
+        <div class="kf-row">
+          <div class="kf-cell"><div class="kf-line"></div></div>
+          <div class="kf-cell"><div class="kf-line"></div></div>
+          <div class="kf-cell"><div class="kf-line"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /karta-main -->
+
+
+<!-- ══════════════════════════════════════ 2 TA KICHIK KARTA ══ -->
+<div class="small-row">
+
+  <!-- ── CHAP kichik karta (operator uchun) ── -->
+  <div class="sk">
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:9pt;font-weight:900;">{{ b.customer }}</div>
+      <div class="sk-cell fixed" style="font-size:7pt;font-weight:700;color:#111;text-align:right;">{{ b.created_at|date:"d.m.Y" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:13pt;font-weight:900;color:#c2410c;">
+        {{ b.code }}
+        {% if b.zakaz_turi != 'ha' %}<span class="zakaz-badge" style="font-size:6pt;">{{ b.get_zakaz_turi_display }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:8pt;font-weight:900;color:#c2410c;flex:2;">{{ b.fabric_type|default:"" }}</div>
+      <div class="sk-cell fixed" style="font-size:9pt;font-weight:900;text-align:center;">{{ b.rolik_soni }}</div>
+      <div class="sk-cell fixed" style="font-size:9pt;font-weight:900;text-align:right;">{{ b.weight_kg }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:7pt;font-weight:800;">{{ b.jarayon|default:"" }}</div>
+      <div class="sk-cell fixed" style="font-weight:800;font-size:7.5pt;">ROLIK</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:7pt;font-weight:800;">{{ b.color_code|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-style:italic;color:#c2410c;font-weight:700;white-space:pre-wrap;">{{ b.diqqat }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell">
+        <div class="lbl">EN</div>
+        <div style="font-size:11pt;font-weight:900;">{{ b.en_sm|default:"" }}</div>
+      </div>
+      <div class="sk-cell">
+        <div class="lbl">TO'Q</div>
+        <div style="font-weight:800;font-size:8pt;">{{ b.rang_tuni|default:"" }}</div>
+        <div style="font-size:7pt;font-weight:700;border-top:1px solid #e5e7eb;margin-top:1px;">{{ b.color_code|default:"" }}</div>
+      </div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell">
+        <div class="lbl">GR</div>
+        <div style="font-size:11pt;font-weight:900;">{{ b.gramaj|default:"" }}</div>
+      </div>
+      <div class="sk-cell" style="font-size:7pt;font-weight:700;display:flex;align-items:center;">{{ b.color_code|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell"><div class="lbl">TAYYOR DONASI</div><div class="fline"></div></div>
+      <div class="sk-cell"><div class="lbl">TAYYOR KG</div><div class="fline"></div></div>
+    </div>
+    <!-- QR + TJ — pastga cho'ziladi -->
+    <div class="sk-row-grow">
+      <div class="sk-cell" style="align-items:flex-start;padding:3px;">
+        <img src="/batches/{{ b.pk }}/qr.png" style="width:22mm;height:22mm;">
+      </div>
+      <div class="sk-cell fixed" style="font-size:22pt;font-weight:900;color:#374151;padding:3px 6px;display:flex;align-items:flex-end;justify-content:flex-end;">TJ</div>
+    </div>
+  </div>
+
+  <!-- ── O'NG kichik karta (mahsulotga ilinadi) ── -->
+  <div class="sk">
+    <div class="sk-row">
+      <div class="sk-cell" style="font-weight:700;">{{ b.color_code|default:"" }}</div>
+      <div class="sk-cell fixed" style="font-size:7pt;font-weight:700;color:#111;text-align:right;">{{ b.created_at|date:"d.m.Y" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-weight:700;">{{ b.color_code|default:"" }}</div>
+      <div class="sk-cell" style="font-size:13pt;font-weight:900;color:#c2410c;text-align:right;">
+        {{ b.code }}
+        {% if b.zakaz_turi != 'ha' %}<span class="zakaz-badge" style="font-size:6pt;">{{ b.get_zakaz_turi_display }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:9pt;font-weight:900;">{{ b.customer }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:8pt;font-weight:900;color:#c2410c;">{{ b.fabric_type|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:8pt;color:#9ca3af;"></div>
+      <div class="sk-cell fixed" style="font-size:9pt;font-weight:900;text-align:center;">{{ b.rolik_soni }}</div>
+      <div class="sk-cell fixed" style="font-size:9pt;font-weight:900;text-align:right;">{{ b.weight_kg }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-weight:700;">{{ b.pus_fein|default:"" }}</div>
+      <div class="sk-cell" style="font-weight:700;">{{ b.lot|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell">
+        <div class="lbl">EN</div>
+        <div style="font-size:10pt;font-weight:900;">{{ b.en_sm|default:"" }}</div>
+      </div>
+      <div class="sk-cell" style="font-size:6.5pt;font-weight:700;display:flex;align-items:center;">{{ b.ip_turu|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell">
+        <div class="lbl">GR</div>
+        <div style="font-size:10pt;font-weight:900;">{{ b.gramaj|default:"" }}</div>
+      </div>
+      <div class="sk-cell" style="font-size:6.5pt;font-weight:700;display:flex;align-items:center;">{{ b.ip_takribi|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="text-align:right;font-weight:700;">{{ b.ip_uzunluk }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:7pt;font-weight:800;">{{ b.jarayon|default:"" }}</div>
+    </div>
+    <div class="sk-row">
+      <div class="sk-cell" style="font-size:6.5pt;font-weight:700;font-style:italic;color:#c2410c;white-space:pre-wrap;">{{ b.diqqat }}</div>
+    </div>
+    <!-- QR — pastga cho'ziladi -->
+    <div class="sk-row-grow">
+      <div class="sk-cell" style="align-items:flex-start;padding:3px;">
+        <img src="/batches/{{ b.pk }}/qr.png" style="width:20mm;height:20mm;">
+      </div>
+    </div>
+  </div>
+
+</div><!-- /small-row -->
+
+</div><!-- /page-wrap -->
+
+{% endwith %}
+
+<div class="actions">
+  <button class="btn btn-back" onclick="history.back()">← Orqaga</button>
+  <button class="btn btn-print" onclick="window.print()">🖨 Chop etish (A4)</button>
+</div>
+
+<script>
+  if (document.referrer.includes('/batches/create')) {
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        window.print();
+        window.location.href = '/batches/?stage=OCHMA';
+      }, 400);
+    });
+  }
+</script>
+
+</body>
+</html>

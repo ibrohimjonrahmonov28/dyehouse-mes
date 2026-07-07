@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ batch.code }} — Kartochka</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .card-header {
+      background: #1e3a5f;
+      color: white;
+      padding: 14px 16px 12px;
+    }
+    .brand { font-size: 10px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.1em; }
+    .code  { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; margin: 2px 0 4px; word-break: break-all; }
+    .customer { font-size: 13px; opacity: 0.85; }
+
+    /* QR */
+    .qr-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .qr-row img { width: 90px; height: 90px; border: 1px solid #e5e7eb; border-radius: 6px; flex-shrink: 0; }
+    .qr-meta { font-size: 12px; color: #374151; }
+    .qr-meta .big { font-size: 20px; font-weight: 800; color: #111; }
+
+    /* Sections */
+    .section { padding: 10px 16px; border-bottom: 1px solid #f0f0f0; }
+    .section-title { font-size: 9px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+    .row { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; }
+    .label { color: #9ca3af; }
+    .value { font-weight: 600; color: #111827; text-align: right; max-width: 60%; }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .status-pending    { background: #f3f4f6; color: #374151; }
+    .status-in_transit { background: #fef3c7; color: #92400e; }
+    .status-in_stage   { background: #dbeafe; color: #1e40af; }
+    .status-completed  { background: #d1fae5; color: #065f46; }
+    .status-rejected   { background: #fee2e2; color: #991b1b; }
+
+    /* Jarayon */
+    .jarayon-box {
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 6px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #1d4ed8;
+    }
+
+    /* Diqqat */
+    .diqqat-box {
+      background: #fffbeb; border: 1px solid #fcd34d;
+      border-radius: 6px; padding: 6px 10px;
+      font-size: 11px; color: #92400e; white-space: pre-wrap;
+    }
+    .diqqat-title { font-size: 9px; font-weight: 700; color: #d97706; text-transform: uppercase; margin-bottom: 4px; }
+
+    /* Output (finish) measurements */
+    .output-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .output-cell {
+      border: 1.5px dashed #d1d5db; border-radius: 6px;
+      padding: 6px 8px; text-align: center;
+    }
+    .output-cell .lbl { font-size: 9px; color: #9ca3af; text-transform: uppercase; }
+    .output-cell .val { font-size: 16px; font-weight: 800; color: #111; margin-top: 2px; }
+
+    /* Actions */
+    .actions { padding: 12px 16px; display: flex; gap: 8px; }
+    .btn { flex: 1; padding: 9px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-print { background: #2563eb; color: white; }
+    .btn-back  { background: #f3f4f6; color: #374151; }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .card { box-shadow: none; border-radius: 0; max-width: 100%; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="brand">Rangxona MES</div>
+      <div class="code">{{ batch.code }}</div>
+      {% if batch.artikul %}<div style="font-size:11px;opacity:0.75;margin-bottom:2px;">{{ batch.artikul }}</div>{% endif %}
+      <div class="customer">{{ batch.customer }}</div>
+    </div>
+
+    <!-- Rasm -->
+    {% if batch.rasm %}
+    <div style="border-bottom:1px solid #e5e7eb;">
+      <img src="{{ batch.rasm.url }}" alt="{{ batch.code }}"
+           style="width:100%;max-height:120px;object-fit:contain;background:#f9fafb;">
+    </div>
+    {% endif %}
+
+    <!-- QR + asosiy raqamlar -->
+    <div class="qr-row">
+      <img src="/batches/{{ batch.id }}/qr.png" alt="QR — {{ batch.code }}">
+      <div class="qr-meta">
+        <div class="big">{{ batch.weight_kg }} kg</div>
+        {% if batch.en_sm or batch.gramaj %}
+        <div style="margin-top:4px;">
+          {% if batch.en_sm %}En: <b>{{ batch.en_sm }} sm</b>{% endif %}
+          {% if batch.en_sm and batch.gramaj %} · {% endif %}
+          {% if batch.gramaj %}GR: <b>{{ batch.gramaj }} g/m²</b>{% endif %}
+        </div>
+        {% endif %}
+        {% if batch.rolik_soni %}
+        <div>Rolik: <b>{{ batch.rolik_soni }} dona</b></div>
+        {% endif %}
+        <div style="margin-top:6px;">
+          <span class="status-badge status-{{ batch.status }}">{{ batch.get_status_display }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mato -->
+    <div class="section">
+      <div class="section-title">Mato</div>
+      {% if batch.color_code %}
+      <div class="row"><span class="label">Rang kodi</span><span class="value">{{ batch.color_code }}</span></div>
+      {% endif %}
+      {% if batch.fabric_type %}
+      <div class="row"><span class="label">Mato turi</span><span class="value">{{ batch.fabric_type }}</span></div>
+      {% endif %}
+      {% if batch.current_stage %}
+      <div class="row"><span class="label">Bo'lim</span><span class="value">{{ batch.current_stage.name }}</span></div>
+      {% endif %}
+      <div class="row"><span class="label">Yaratildi</span><span class="value">{{ batch.created_at|date:"d.m.Y" }}</span></div>
+    </div>
+
+    <!-- Ip -->
+    {% if batch.pus_fein or batch.lot or batch.ip_turu or batch.ip_takribi or batch.ip_uzunluk %}
+    <div class="section">
+      <div class="section-title">Ip xususiyatlari</div>
+      {% if batch.pus_fein %}<div class="row"><span class="label">Pus/Fein</span><span class="value">{{ batch.pus_fein }}</span></div>{% endif %}
+      {% if batch.lot %}<div class="row"><span class="label">Lot</span><span class="value">{{ batch.lot }}</span></div>{% endif %}
+      {% if batch.ip_turu %}<div class="row"><span class="label">Ip turi</span><span class="value">{{ batch.ip_turu }}</span></div>{% endif %}
+      {% if batch.ip_takribi %}<div class="row"><span class="label">Ip takribi</span><span class="value">{{ batch.ip_takribi }}</span></div>{% endif %}
+      {% if batch.ip_uzunluk %}<div class="row"><span class="label">Ip uzunluk</span><span class="value">{{ batch.ip_uzunluk }}</span></div>{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Jarayon -->
+    {% if batch.jarayon %}
+    <div class="section">
+      <div class="section-title">Jarayon</div>
+      <div class="jarayon-box">{{ batch.jarayon }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Diqqat -->
+    {% if batch.diqqat %}
+    <div class="section">
+      <div class="diqqat-title">⚠ Diqqat / Eslatma</div>
+      <div class="diqqat-box">{{ batch.diqqat }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Tayyor (finish) — bo'sh kataklar, ruchkada to'ldiriladi -->
+    <div class="section">
+      <div class="section-title">Kommentariya Finish (ruchkada to'ldiriladi)</div>
+      <div class="output-grid">
+        <div class="output-cell"><div class="lbl">Tayyor kg</div><div class="val">&nbsp;</div></div>
+        <div class="output-cell"><div class="lbl">Tayyor dona</div><div class="val">&nbsp;</div></div>
+        <div class="output-cell"><div class="lbl">Eni (sm)</div><div class="val">&nbsp;</div></div>
+        <div class="output-cell"><div class="lbl">Gramaj</div><div class="val">&nbsp;</div></div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="actions">
+      <button class="btn btn-back" onclick="window.close()">← Orqaga</button>
+      <button class="btn btn-print" onclick="window.print()">🖨 Chop etish</button>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Boyash — Qozon monitor{% endblock %}
+{% block header_title %}Boyash monitor{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl space-y-6">
+
+  <!-- Qozonlar -->
+  <div>
+    <div class="flex items-center gap-2 mb-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+      <span class="text-sm font-bold text-purple-600 uppercase tracking-wide">Qozonlar — {{ qozonlar|length }}</span>
+    </div>
+    <div class="grid grid-cols-4 gap-4">
+      {% for q in qozonlar %}
+      {% with session=q.sessions.first %}
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
+          <div>
+            <div class="font-bold text-gray-900">{{ q.name }}</div>
+            <div class="text-xs text-gray-400 mt-0.5">{{ q.capacity_kg }} kg sig'im</div>
+          </div>
+          {% if session %}
+          <span class="text-xs bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full font-semibold">Band</span>
+          {% else %}
+          <span class="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-semibold">Bo'sh</span>
+          {% endif %}
+        </div>
+        {% if session %}
+        <a href="/batches/{{ session.batch.id }}/"
+           class="flex items-center justify-between px-5 py-3.5 bg-purple-50 hover:bg-purple-100 transition-colors"
+           x-data="timer({{ session.vat_since|date:'U' }})">
+          <div class="min-w-0">
+            <div class="font-black text-gray-900 tracking-wide text-sm">{{ session.batch.code }}</div>
+            <div class="text-xs text-gray-500 mt-0.5">{{ session.batch.customer }}</div>
+            <div class="text-xs text-gray-400">{{ session.batch.weight_kg }} kg</div>
+          </div>
+          <div class="text-right flex-shrink-0 ml-3">
+            <div class="text-xs text-gray-400 mb-0.5">Qozonda</div>
+            <div class="font-bold text-purple-700 tabular-nums text-lg" x-text="display"></div>
+          </div>
+        </a>
+        {% else %}
+        <div class="px-5 py-4 text-center text-sm text-gray-300">Bo'sh</div>
+        {% endif %}
+      </div>
+      {% endwith %}
+      {% empty %}
+      <div class="col-span-4 bg-white rounded-xl p-10 text-center text-gray-400 shadow-sm">
+        Qozon qo'shilmagan
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Navbat -->
+  <div>
+    <div class="flex items-center gap-2 mb-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+      <span class="text-sm font-bold text-amber-600 uppercase tracking-wide">Qozon oldida kutmoqda — {{ navbat|length }}</span>
+    </div>
+    {% if navbat %}
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <th class="px-6 py-3 text-left">Partiya kodi</th>
+            <th class="px-6 py-3 text-left">Mijoz</th>
+            <th class="px-6 py-3 text-right">Og'irlik</th>
+            <th class="px-6 py-3 text-right">Kutish vaqti</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for s in navbat %}
+          <tr class="hover:bg-amber-50 transition-colors cursor-pointer" onclick="location.href='/batches/{{ s.batch.id }}/'">
+            <td class="px-6 py-3.5 font-black text-gray-900 tracking-wide">{{ s.batch.code }}</td>
+            <td class="px-6 py-3.5 text-sm text-gray-600">{{ s.batch.customer }}</td>
+            <td class="px-6 py-3.5 text-right font-semibold text-gray-800 text-sm">
+              {{ s.batch.weight_kg }} <span class="text-xs font-normal text-gray-400">kg</span>
+            </td>
+            <td class="px-6 py-3.5 text-right"
+                x-data="timer({{ s.queue_since|date:'U' }})">
+              <span class="font-bold text-amber-600 tabular-nums" x-text="display"></span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl p-10 text-center text-gray-400 shadow-sm">
+      Navbatda partiya yo'q
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+  function timer(unixTs) {
+    return {
+      secs: 0,
+      init() {
+        const update = () => { this.secs = Math.floor(Date.now() / 1000) - unixTs; };
+        update();
+        setInterval(update, 1000);
+      },
+      get display() {
+        const total = Math.max(0, this.secs);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) {
+          return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+    }
+  }
+
+  setTimeout(() => location.reload(), 120000);
+</script>
+{% endblock %}

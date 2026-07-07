@@ -1,0 +1,428 @@
+<div id="batch-status"
+     x-data="{ showSend: false, showComplete: false, showReturn: false, showReject: false, showQozon: false }"
+     class="space-y-3">
+
+  {% if message %}
+  <div class="bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm font-medium"
+       x-data x-init="setTimeout(() => $el.remove(), 4000)">
+    {{ message }}
+  </div>
+  {% endif %}
+  {% if error %}
+  <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-sm">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <div class="bg-white rounded-xl shadow-sm p-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Holat</div>
+        {% include "components/status_badge.html" with status=batch.status display=batch.get_status_display %}
+      </div>
+      {% if batch.current_stage %}
+      <div class="text-right">
+        <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Bo'lim</div>
+        <div class="font-semibold text-gray-900 text-sm">{{ batch.current_stage.name }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if user.is_operator_role or user.can_manage_web %}
+  <div class="space-y-2">
+
+    {% if user.is_operator_role and user.stage_id %}
+    {# ── Bo'lim operatori ── #}
+
+      {% if batch.status == 'in_transit' %}
+      <form hx-post="/batches/{{ batch.id }}/accept/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+          Qabul qilish ✓
+        </button>
+      </form>
+      {% endif %}
+
+      {% if user.stage.code == 'OCHMA' and batch.status == 'in_stage' %}
+      <button @click="showComplete = true"
+        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Bosqichni tugatish ✓
+      </button>
+      {% endif %}
+
+      {% if user.stage.code == 'UPAKOVKA' and batch.status == 'in_stage' %}
+      {# Upakovka: o'lchamlar kiritib yakunlash #}
+      <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">O'rash natijalari</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-gray-500 block mb-1">Rulon soni</label>
+            <input type="number" id="up_rulon" min="1" placeholder="12"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 block mb-1">Eni (sm)</label>
+            <input type="number" id="up_eni" step="1" placeholder="90"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 block mb-1">Gramaj (g/m²)</label>
+            <input type="number" id="up_gramaj" step="1" placeholder="140"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <form hx-post="/batches/{{ batch.id }}/finish/"
+              hx-target="#batch-status"
+              hx-swap="outerHTML"
+              hx-include="#up_rulon,#up_eni,#up_gramaj"
+              class="space-y-2">
+          {% csrf_token %}
+          <input type="hidden" name="rulon_soni" id="up_rulon_h">
+          <input type="hidden" name="eni_sm" id="up_eni_h">
+          <input type="hidden" name="gramaj" id="up_gramaj_h">
+          <button type="submit"
+            onclick="document.getElementById('up_rulon_h').value=document.getElementById('up_rulon').value;
+                     document.getElementById('up_eni_h').value=document.getElementById('up_eni').value;
+                     document.getElementById('up_gramaj_h').value=document.getElementById('up_gramaj').value;"
+            class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3.5 rounded-xl text-base shadow transition-colors">
+            ✓ Yakunlash — Partiya tayyor
+          </button>
+        </form>
+      </div>
+
+      {% elif user.stage.code == 'BOYASH' and batch.status == 'in_stage' %}
+      {# BOYASH: qozon holati #}
+      {% if batch.qozon_session.in_vat %}
+      <div class="bg-purple-50 border border-purple-100 rounded-xl p-4 space-y-1">
+        <div class="text-xs font-bold text-purple-500 uppercase tracking-wide">Qozonda</div>
+        <div class="font-bold text-purple-900">{{ batch.qozon_session.qozon.name }}</div>
+        <div class="text-sm text-purple-600">{{ batch.qozon_session.vat_duration_minutes }} daqiqadan beri</div>
+      </div>
+      <form hx-post="/batches/{{ batch.id }}/qozon-done/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl text-base shadow transition-colors">
+          ✓ Tayyor — Qozondan chiqarish
+        </button>
+      </form>
+      {% elif batch.qozon_session %}
+      <div class="bg-amber-50 border border-amber-100 rounded-xl p-4 space-y-1">
+        <div class="text-xs font-bold text-amber-500 uppercase tracking-wide">Navbatda kutmoqda</div>
+        <div class="text-sm text-amber-700">{{ batch.qozon_session.queue_duration_minutes }} daqiqadan beri</div>
+      </div>
+      <button @click="showQozon = true"
+        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Qozonga joylashtirish →
+      </button>
+      {% endif %}
+
+      {% elif user.stage.code == 'QC' and batch.status == 'in_stage' %}
+      {# QC: OK → Upakovka, Tamir → bo'lim tanlash, Brak #}
+      <form hx-post="/batches/{{ batch.id }}/qc-ok/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl text-base shadow transition-colors">
+          ✓ OK — Upakovkaga
+        </button>
+      </form>
+      <button @click="showSend = true"
+        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        ↩ Tamir — bo'lim tanlash
+      </button>
+      <button @click="showReject = true"
+        class="w-full border-2 border-red-300 text-red-600 hover:bg-red-50 font-semibold py-3.5 rounded-xl text-base transition-colors">
+        ✗ Brak
+      </button>
+
+      {% elif batch.status == 'in_stage' or batch.status == 'pending' %}
+      <button @click="showSend = true"
+        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Jo'natish →
+      </button>
+      {% endif %}
+
+    {% else %}
+    {# ── Admin ── #}
+
+      {% if batch.status == 'in_transit' %}
+      <form hx-post="/batches/{{ batch.id }}/accept/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+          Qabul qilish ✓
+        </button>
+      </form>
+      {% endif %}
+
+      {% if batch.current_stage.code == 'BOYASH' and batch.status == 'in_stage' %}
+      {# BOYASH — admin uchun ham qozon UI #}
+      {% if batch.qozon_session.in_vat %}
+      <div class="bg-purple-50 border border-purple-100 rounded-xl p-4 space-y-1">
+        <div class="text-xs font-bold text-purple-500 uppercase tracking-wide">Qozonda</div>
+        <div class="font-bold text-purple-900">{{ batch.qozon_session.qozon.name }}</div>
+        <div class="text-sm text-purple-600">{{ batch.qozon_session.vat_duration_minutes }} daqiqadan beri</div>
+      </div>
+      <form hx-post="/batches/{{ batch.id }}/qozon-done/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl text-base shadow transition-colors">
+          ✓ Tayyor — Qozondan chiqarish
+        </button>
+      </form>
+      {% elif batch.qozon_session %}
+      <div class="bg-amber-50 border border-amber-100 rounded-xl p-4 space-y-1">
+        <div class="text-xs font-bold text-amber-500 uppercase tracking-wide">Navbatda kutmoqda</div>
+        <div class="text-sm text-amber-700">{{ batch.qozon_session.queue_duration_minutes }} daqiqadan beri</div>
+      </div>
+      <button @click="showQozon = true"
+        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Qozonga joylashtirish →
+      </button>
+      {% else %}
+      <button @click="showQozon = true"
+        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Qozonga joylashtirish →
+      </button>
+      {% endif %}
+
+      {% else %}
+      {# Boshqa bo'limlar — oddiy admin tugmalari #}
+
+        {% if batch.status == 'pending' or batch.status == 'in_stage' %}
+        <button @click="showSend = true"
+          class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+          Jo'natish →
+        </button>
+        {% endif %}
+
+        {% if batch.status == 'in_stage' %}
+        <button @click="showComplete = true"
+          class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+          Bajarildi (bosqich)
+        </button>
+        {% endif %}
+
+        {% if batch.status != 'completed' and batch.status != 'rejected' %}
+        <form hx-post="/batches/{{ batch.id }}/finish/"
+              hx-target="#batch-status"
+              hx-swap="outerHTML">
+          {% csrf_token %}
+          <button type="submit"
+            class="w-full bg-green-800 hover:bg-green-900 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+            Yakunlash (tayyor)
+          </button>
+        </form>
+        {% endif %}
+
+      {% endif %}
+
+      {# BOYASH PENDING: faqat jo'natish yoki brak #}
+      {% if batch.current_stage.code == 'BOYASH' and batch.status == 'pending' %}
+      <button @click="showSend = true"
+        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Jo'natish →
+      </button>
+      {% endif %}
+
+      {% if batch.status == 'in_stage' or batch.status == 'in_transit' %}
+      <button @click="showReturn = true"
+        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 rounded-xl text-base shadow transition-colors">
+        Qaytarish ↩
+      </button>
+      {% endif %}
+
+      {% if batch.status != 'completed' and batch.status != 'rejected' %}
+      <button @click="showReject = true"
+        class="w-full border-2 border-red-300 text-red-600 hover:bg-red-50 font-semibold py-3.5 rounded-xl text-base transition-colors">
+        Brak
+      </button>
+      {% endif %}
+
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# SEND modal #}
+  <div x-show="showSend" x-cloak
+       class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-6"
+       @click.self="showSend = false">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl">
+      <h3 class="font-semibold text-lg text-gray-900">Qayerga jo'natish?</h3>
+      <form hx-post="/batches/{{ batch.id }}/send/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML"
+            @htmx:after-request="showSend = false"
+            class="space-y-3">
+        {% csrf_token %}
+        <select name="to_stage" required
+          class="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Bo'limni tanlang...</option>
+          {% for s in stages %}
+          <option value="{{ s.id }}">{{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="notes" placeholder="Izoh (ixtiyoriy)"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex gap-3 pt-1">
+          <button type="button" @click="showSend = false"
+            class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl font-medium">Bekor</button>
+          <button type="submit"
+            class="flex-1 bg-amber-500 text-white py-3 rounded-xl font-semibold">Jo'natish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# COMPLETE AT STAGE modal #}
+  <div x-show="showComplete" x-cloak
+       class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-6"
+       @click.self="showComplete = false">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl">
+      <h3 class="font-semibold text-lg text-gray-900">Bosqich bajarildi</h3>
+      <form hx-post="/batches/{{ batch.id }}/complete-stage/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML"
+            @htmx:after-request="showComplete = false"
+            class="space-y-3">
+        {% csrf_token %}
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-gray-500 block mb-1">Chiqish og'irligi (kg)</label>
+            <input type="number" step="0.1" name="output_weight_kg" placeholder="0.0"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 block mb-1">En (sm)</label>
+            <input type="number" step="1" name="width_cm" placeholder="90"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 block mb-1">Gramaj (g/m²)</label>
+            <input type="number" step="1" name="grams_per_m2" placeholder="140"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <input type="text" name="notes" placeholder="Izoh (ixtiyoriy)"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex gap-3 pt-1">
+          <button type="button" @click="showComplete = false"
+            class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl font-medium">Bekor</button>
+          <button type="submit"
+            class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold">Bajarildi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# RETURN modal #}
+  <div x-show="showReturn" x-cloak
+       class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-6"
+       @click.self="showReturn = false">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl">
+      <h3 class="font-semibold text-lg text-gray-900">Qayerga qaytarish?</h3>
+      <form hx-post="/batches/{{ batch.id }}/return/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML"
+            @htmx:after-request="showReturn = false"
+            class="space-y-3">
+        {% csrf_token %}
+        <select name="to_stage" required
+          class="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Bo'limni tanlang...</option>
+          {% for s in stages %}
+          <option value="{{ s.id }}">{{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="reason" placeholder="Sabab (ixtiyoriy)"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex gap-3 pt-1">
+          <button type="button" @click="showReturn = false"
+            class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl font-medium">Bekor</button>
+          <button type="submit"
+            class="flex-1 bg-orange-500 text-white py-3 rounded-xl font-semibold">Qaytarish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# QOZON ASSIGN modal #}
+  <div x-show="showQozon" x-cloak
+       class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-6"
+       @click.self="showQozon = false">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl">
+      <h3 class="font-semibold text-lg text-purple-900">Qozon tanlash</h3>
+      <form hx-post="/batches/{{ batch.id }}/qozon-assign/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML"
+            @htmx:after-request="showQozon = false"
+            class="space-y-2">
+        {% csrf_token %}
+        {% for q in qozonlar %}
+        {% if q.id in occupied_qozon_ids %}
+        <label class="flex items-center justify-between bg-red-50 border border-red-100 rounded-xl px-4 py-3 opacity-50 cursor-not-allowed">
+          <div>
+            <div class="font-semibold text-gray-700 text-sm">{{ q.name }}</div>
+            <div class="text-xs text-gray-400">{{ q.capacity_kg }} kg sig'im</div>
+          </div>
+          <span class="text-xs bg-red-100 text-red-600 px-2.5 py-1 rounded-full font-semibold">Band</span>
+        </label>
+        {% else %}
+        <label class="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3 cursor-pointer hover:bg-green-100 transition-colors has-[:checked]:border-purple-400 has-[:checked]:bg-purple-50">
+          <div>
+            <div class="font-semibold text-gray-800 text-sm">{{ q.name }}</div>
+            <div class="text-xs text-gray-400">{{ q.capacity_kg }} kg sig'im</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-semibold">Bo'sh</span>
+            <input type="radio" name="qozon_id" value="{{ q.id }}" required class="w-4 h-4 accent-purple-600">
+          </div>
+        </label>
+        {% endif %}
+        {% endfor %}
+        <div class="flex gap-3 pt-2">
+          <button type="button" @click="showQozon = false"
+            class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl font-medium">Bekor</button>
+          <button type="submit"
+            class="flex-1 bg-purple-600 text-white py-3 rounded-xl font-semibold">Joylashtirish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# REJECT modal #}
+  <div x-show="showReject" x-cloak
+       class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-6"
+       @click.self="showReject = false">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl">
+      <h3 class="font-semibold text-lg text-red-700">Brak qilish</h3>
+      <form hx-post="/batches/{{ batch.id }}/reject/"
+            hx-target="#batch-status"
+            hx-swap="outerHTML"
+            @htmx:after-request="showReject = false"
+            class="space-y-3">
+        {% csrf_token %}
+        <input type="text" name="reason" placeholder="Sabab (ixtiyoriy)"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex gap-3 pt-1">
+          <button type="button" @click="showReject = false"
+            class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl font-medium">Bekor</button>
+          <button type="submit"
+            class="flex-1 bg-red-600 text-white py-3 rounded-xl font-semibold">Brak</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

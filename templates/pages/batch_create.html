@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Yangi partiya — Rangxona{% endblock %}
+{% block header_title %}Yangi partiya{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+  <form method="post" action="/batches/create/" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-2 gap-6">
+
+      <!-- CHAP ustun -->
+      <div class="space-y-5">
+
+        <!-- Asosiy -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-100">
+            <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Asosiy ma'lumotlar</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Zakaz turi <span class="text-red-500">*</span></label>
+              <div class="flex gap-2">
+                {% for val, label in zakaz_turi_choices %}
+                <label class="flex-1 cursor-pointer">
+                  <input type="radio" name="zakaz_turi" value="{{ val }}" class="sr-only peer"
+                    {% if values.zakaz_turi == val or not values.zakaz_turi and val == 'ha' %}checked{% endif %}>
+                  <div class="text-center py-2.5 rounded-lg border border-gray-200 text-sm font-medium text-gray-600
+                    peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition-all">
+                    {{ label }}
+                  </div>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Artikul</label>
+              <input type="text" name="artikul" value="{{ values.artikul|default:'' }}" placeholder="ART-001"
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Partiya kodi <span class="text-red-500">*</span></label>
+              <input type="text" name="code" required value="{{ values.code|default:'' }}" placeholder="4-26-236|1"
+                class="w-full border {% if errors.code %}border-red-400 bg-red-50{% else %}border-gray-200{% endif %} rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              {% if errors.code %}<p class="text-xs text-red-500 mt-1">{{ errors.code }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Mijoz <span class="text-red-500">*</span></label>
+              <input type="text" name="customer" required value="{{ values.customer|default:'' }}" placeholder="ASHAN"
+                class="w-full border {% if errors.customer %}border-red-400 bg-red-50{% else %}border-gray-200{% endif %} rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              {% if errors.customer %}<p class="text-xs text-red-500 mt-1">{{ errors.customer }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Kirish og'irligi (kg) <span class="text-red-500">*</span></label>
+              <input type="number" step="0.01" name="weight_kg" required value="{{ values.weight_kg|default:'' }}" placeholder="620.35"
+                class="w-full border {% if errors.weight_kg %}border-red-400 bg-red-50{% else %}border-gray-200{% endif %} rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              {% if errors.weight_kg %}<p class="text-xs text-red-500 mt-1">{{ errors.weight_kg }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Mato -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-100">
+            <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Mato xususiyatlari</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Mato turi</label>
+              <input type="text" name="fabric_type" value="{{ values.fabric_type|default:'' }}" placeholder="30/1 KCM SUPREM TUB"
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Rang tuni</label>
+                <select name="rang_tuni" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="">—</option>
+                  <option value="TO'Q" {% if values.rang_tuni == "TO'Q" %}selected{% endif %}>TO'Q</option>
+                  <option value="AÇIQ" {% if values.rang_tuni == "AÇIQ" %}selected{% endif %}>AÇIQ</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Rang kodi</label>
+                <input type="text" name="color_code" value="{{ values.color_code|default:'' }}" placeholder="BC90-0056"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Eni (sm)</label>
+                <input type="number" name="en_sm" value="{{ values.en_sm|default:'' }}" placeholder="90"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Gramaj (g/m²)</label>
+                <input type="number" name="gramaj" value="{{ values.gramaj|default:'' }}" placeholder="140"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Rolik soni</label>
+                <input type="number" name="rolik_soni" min="1" value="{{ values.rolik_soni|default:'1' }}"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- O'NG ustun -->
+      <div class="space-y-5">
+
+        <!-- Ip xususiyatlari -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-100">
+            <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Ip xususiyatlari</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Pus / Fein</label>
+                <input type="text" name="pus_fein" value="{{ values.pus_fein|default:'' }}" placeholder="32/28"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Lot</label>
+                <input type="text" name="lot" value="{{ values.lot|default:'' }}" placeholder="23"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Ip turi</label>
+              <input type="text" name="ip_turu" value="{{ values.ip_turu|default:'' }}" placeholder="30/1 KCM хлопон"
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Ip takribi (%)</label>
+                <input type="text" name="ip_takribi" value="{{ values.ip_takribi|default:'' }}" placeholder="100% хлопон"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Ip uzunluk</label>
+                <input type="text" name="ip_uzunluk" value="{{ values.ip_uzunluk|default:'' }}" placeholder="14"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jarayon -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-100">
+            <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Jarayon</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Jarayon ketma-ketligi</label>
+              <input type="text" name="jarayon" value="{{ values.jarayon|default:'' }}" placeholder="ACMA + BOYA + RAM + SANFOR"
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Diqqat / Eslatma</label>
+              <textarea name="diqqat" rows="4" placeholder="DIQQATLI BO'LING!!!"
+                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">{{ values.diqqat|default:'' }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rasm -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden" x-data="{ preview: null }">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-100">
+            <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Partiya rasmi (ixtiyoriy)</h2>
+          </div>
+          <div class="p-5">
+            <label class="block cursor-pointer">
+              <div x-show="preview" class="mb-3">
+                <img :src="preview" class="w-full max-h-40 object-contain rounded-lg border border-gray-200">
+              </div>
+              <div x-show="!preview"
+                   class="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
+                <p class="text-sm text-gray-400">Rasm yuklash uchun bosing</p>
+                <p class="text-xs text-gray-300 mt-1">JPG, PNG — max 5 MB</p>
+              </div>
+              <input type="file" name="rasm" accept="image/*" class="hidden"
+                @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null">
+            </label>
+            <button x-show="preview" type="button"
+              @click="preview = null; $el.closest('div').querySelector('input[type=file]').value = ''"
+              class="mt-2 text-xs text-red-500 hover:text-red-700">Rasmni o'chirish</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="mt-6">
+      <button type="submit"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-10 py-3 rounded-xl text-sm shadow transition-colors">
+        Partiya yaratish →
+      </button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

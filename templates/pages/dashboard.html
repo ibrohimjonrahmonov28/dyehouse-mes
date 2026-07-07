@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Rangxona{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-5 max-w-7xl">
+
+  <!-- Stat cards — qator 1 -->
+  <div class="grid grid-cols-3 gap-4">
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Jami faol partiyalar</div>
+      <div class="text-5xl font-black text-gray-900 leading-none">{{ summary.total_active }}</div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Qabul kutilmoqda</div>
+      <div class="text-5xl font-black text-amber-500 leading-none">{{ summary.in_transit }}</div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Bugun tayyor bo'lganlar</div>
+      {% if summary.completed_today > 0 %}
+      <div class="text-xs text-gray-400 mb-2 leading-relaxed">
+        <!-- placeholder for batch codes if needed -->
+      </div>
+      {% endif %}
+      <div class="text-5xl font-black text-green-600 leading-none">{{ summary.completed_today }}</div>
+    </div>
+
+  </div>
+
+  <!-- Stat cards — qator 2 -->
+  <div class="grid grid-cols-3 gap-4">
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Bo'limlarda ishlayapti</div>
+      <div class="text-5xl font-black text-blue-600 leading-none">{{ summary.in_stage }}</div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Kutmoqda (Pending)</div>
+      <div class="text-5xl font-black text-indigo-600 leading-none">{{ summary.pending }}</div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Jami tayyor (umumiy)</div>
+      <div class="text-5xl font-black text-gray-700 leading-none">{{ summary.completed_total }}</div>
+    </div>
+
+  </div>
+
+  <!-- Bo'limlar holati jadvali -->
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-gray-800">Bo'limlar holati</h2>
+      <span class="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-md px-2 py-1">Real vaqt</span>
+    </div>
+    <table class="w-full">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          <th class="px-6 py-3 text-left w-8">#</th>
+          <th class="px-6 py-3 text-left">Bo'lim</th>
+          <th class="px-6 py-3 text-center">Ishlayapti</th>
+          <th class="px-6 py-3 text-center">Kutmoqda</th>
+          <th class="px-6 py-3 text-center">Jami</th>
+          <th class="px-6 py-3 text-right w-8"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for stage in stages %}
+        <tr class="hover:bg-blue-50 transition-colors cursor-pointer group"
+            onclick="location.href='/batches/?stage={{ stage.code }}'">
+          <td class="px-6 py-3.5 text-sm text-gray-400">{{ forloop.counter }}</td>
+          <td class="px-6 py-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full flex-shrink-0
+                {% if stage.in_transit > 0 %}bg-amber-400
+                {% elif stage.in_stage > 0 %}bg-blue-500
+                {% else %}bg-gray-200{% endif %}"></span>
+              <span class="text-sm font-semibold text-gray-800">{{ stage.name }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-3.5 text-center">
+            {% if stage.in_stage > 0 %}
+            <span class="inline-flex items-center justify-center min-w-[2rem] px-2 h-7 rounded-md bg-blue-100 text-blue-700 font-bold text-sm">{{ stage.in_stage }}</span>
+            {% else %}
+            <span class="text-gray-300 text-sm">—</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-3.5 text-center">
+            {% if stage.in_transit > 0 %}
+            <span class="inline-flex items-center justify-center min-w-[2rem] px-2 h-7 rounded-md bg-amber-100 text-amber-700 font-bold text-sm animate-pulse">{{ stage.in_transit }}</span>
+            {% else %}
+            <span class="text-gray-300 text-sm">—</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-3.5 text-center">
+            {% if stage.total > 0 %}
+            <span class="text-sm font-bold text-gray-700">{{ stage.total }}</span>
+            {% else %}
+            <span class="text-xs text-gray-300">Bo'sh</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-3.5 text-right">
+            <svg class="w-3.5 h-3.5 text-gray-300 group-hover:text-blue-400 ml-auto transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer stat: Brak -->
+  {% if summary.rejected_today > 0 %}
+  <div class="bg-red-50 border border-red-100 rounded-xl px-6 py-4 flex items-center gap-4">
+    <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
+      <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="text-xs font-semibold text-red-500 uppercase tracking-wide">Bugun brak</div>
+      <div class="text-2xl font-black text-red-600">{{ summary.rejected_today }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
