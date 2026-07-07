@@ -1,4 +1,4 @@
-# Rangxona MES
+# dyehouse-mes
 
 Manufacturing Execution System for textile dyeing factories.
 
